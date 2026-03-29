@@ -1,0 +1,186 @@
+# ============================================
+# 全栈项目配置文件 (Full-Stack Project Config)
+# 最后更新: 2025-03-29
+# ============================================
+
+# 项目基本信息
+title = "AI Dashboard Pro"
+version = "2.8.1"
+debug = true
+max_workers = 8
+request_timeout = 30.5
+api_key = "sk-xxxxxxxxxxxxxxxxxxxx"   # 请替换为真实密钥
+tags = ["ai", "dashboard", "monitoring", "v2"]
+
+# 上线日期
+launch_date = 2025-06-01
+daily_backup_time = 03:30:00
+last_deploy = 2025-03-28T16:45:00
+
+# ============================================
+# 服务器配置
+# ============================================
+[server]
+host = "0.0.0.0"          # 绑定地址
+port = 8443               # HTTPS 端口
+http_port = 8080           # HTTP 重定向端口
+graceful_shutdown = 30     # 优雅关闭超时(秒)
+enable_cors = true
+allowed_origins = ["https://example.com", "https://admin.example.com"]
+
+# TLS / SSL 证书
+[server.tls]
+enabled = true
+cert_file = "/etc/ssl/certs/server.pem"
+key_file = "/etc/ssl/private/server.key"
+min_version = "TLS1.2"
+
+# 速率限制
+[server.rate_limit]
+enabled = true
+requests_per_minute = 600
+burst_size = 50
+whitelist = ["127.0.0.1", "10.0.0.0/8"]
+
+# ============================================
+# 数据库配置
+# ============================================
+[database]
+driver = "postgres"
+host = "db-primary.internal"
+port = 5432
+name = "ai_dashboard"
+user = "app_service"
+password = "changeme"                    # TODO: 使用环境变量
+ssl_mode = "verify-full"
+max_open_conns = 100
+max_idle_conns = 20
+conn_max_lifetime = 1800.0              # 秒
+
+# 只读副本
+[database.replica]
+enabled = true
+host = "db-replica.internal"
+port = 5432
+max_open_conns = 50
+
+# 连接池监控
+[database.pool_monitor]
+enabled = true
+check_interval = 15.0                   # 秒
+alert_threshold = 0.85                  # 85% 使用率告警
+
+# ============================================
+# Redis 缓存
+# ============================================
+[redis]
+host = "redis.internal"
+port = 6379
+password = ""                            # 无密码
+db = 0
+max_retries = 3
+pool_size = 50
+dial_timeout = 5.0
+read_timeout = 3.0
+write_timeout = 3.0
+
+# ============================================
+# 日志配置
+# ============================================
+[logging]
+level = "info"                           # debug | info | warn | error
+format = "json"                          # json | text
+output = "stdout"                        # stdout | file
+colorize = false
+
+# 文件日志 (当 output = "file" 时生效)
+[logging.file]
+path = "/var/log/ai-dashboard/app.log"
+max_size_mb = 100                        # 单文件最大体积
+max_backups = 10                         # 保留备份数
+max_age_days = 30                        # 保留天数
+compress = true                          # 归档压缩
+
+# ============================================
+# 认证与授权
+# ============================================
+[auth]
+provider = "jwt"                         # jwt | oauth2 | saml
+session_ttl = 3600                       # 秒
+refresh_ttl = 86400
+cookie_secure = true
+cookie_domain = ".example.com"
+allowed_roles = ["admin", "editor", "viewer"]
+
+[auth.jwt]
+secret = "super-secret-key-change-me"    # 请使用强密钥
+algorithm = "HS256"
+issuer = "ai-dashboard"
+audience = "api"
+
+[auth.oauth2]
+enabled = false
+client_id = ""
+client_secret = ""
+redirect_url = "https://example.com/callback"
+scopes = ["openid", "profile", "email"]
+
+# ============================================
+# AI 模型服务
+# ============================================
+[ai]
+default_model = "gpt-4o"
+temperature = 0.7
+max_tokens = 4096
+top_p = 0.95
+stream = true
+retry_count = 3
+retry_delay = 1.5                        # 秒
+
+[ai.models]
+available = ["gpt-4o", "gpt-4o-mini", "claude-3-sonnet", "deepseek-v3"]
+fallback = "gpt-4o-mini"
+
+[ai.embeddings]
+model = "text-embedding-3-small"
+dimensions = 1536
+batch_size = 100
+
+# ============================================
+# 监控与告警
+# ============================================
+[monitoring]
+enabled = true
+metrics_port = 9090
+health_check_path = "/healthz"
+readiness_check_path = "/readyz"
+
+[monitoring.alerting]
+enabled = true
+channels = ["slack", "email"]
+cooldown_minutes = 15
+
+[monitoring.alerting.slack]
+webhook_url = "https://hooks.slack.com/services/xxx/yyy/zzz"
+channel = "#ops-alerts"
+mention_on_critical = true
+
+[monitoring.alerting.email]
+smtp_host = "smtp.example.com"
+smtp_port = 587
+from = "alerts@example.com"
+to = ["ops@example.com", "oncall@example.com"]
+
+# ============================================
+# 功能开关
+# ============================================
+[features]
+new_ui = true
+dark_mode = true
+beta_api_v3 = false
+export_csv = true
+export_pdf = false
+max_upload_size_mb = 50
+supported_languages = ["zh-CN", "en-US", "ja-JP"]
+maintenance_window_start = 02:00:00
+maintenance_window_end = 04:00:00

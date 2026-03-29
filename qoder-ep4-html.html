@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qoder 开发历险记 · 第四集</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            line-height: 1.8;
+            color: #333;
+            max-width: 840px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+        .article {
+            background: #fff;
+            border-radius: 14px;
+            padding: 36px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        /* 标题 */
+        .header-emoji { font-size: 52px; text-align: center; margin-bottom: 12px; }
+        h1 { font-size: 28px; color: #1a1a1a; margin-bottom: 8px; line-height: 1.4; text-align: center; }
+        .subtitle {
+            font-size: 16px; color: #666; margin-bottom: 28px;
+            padding-bottom: 18px; border-bottom: 1px solid #eee; text-align: center; font-style: italic;
+        }
+        h2 {
+            font-size: 20px; color: #2c3e50; margin-top: 38px; margin-bottom: 16px;
+            padding-left: 14px; border-left: 4px solid #3498db;
+        }
+        h3 { font-size: 17px; color: #34495e; margin-top: 26px; margin-bottom: 12px; }
+
+        /* 标签 */
+        .tags { text-align: center; margin-bottom: 20px; }
+        .tag {
+            display: inline-block; background: #e8e0d8; color: #7a6f64;
+            padding: 4px 12px; border-radius: 20px; font-size: 12px;
+            margin: 0 4px 8px 4px; font-weight: 500;
+        }
+
+        /* 引用 */
+        blockquote {
+            background: #f8f9fa; border-left: 4px solid #3498db;
+            padding: 14px 20px; margin: 18px 0; border-radius: 0 8px 8px 0;
+            color: #555; font-style: italic;
+        }
+
+        /* 代码 */
+        pre {
+            background: #1e1e1e; color: #d4d4d4; padding: 18px;
+            border-radius: 10px; overflow-x: auto; font-size: 13px;
+            line-height: 1.6; margin: 18px 0; box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
+        }
+        code { font-family: 'Consolas', 'Monaco', 'Fira Code', monospace; }
+        p code, li code, td code {
+            background: #f0f0f0; color: #e83e8c; padding: 2px 6px;
+            border-radius: 4px; font-size: 13px;
+        }
+
+        /* 表格 */
+        table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14px; }
+        th { background: #3498db; color: white; padding: 11px 14px; text-align: left; font-weight: 600; }
+        td { padding: 11px 14px; border-bottom: 1px solid #eee; }
+        tr:nth-child(even) { background: #f8f9fa; }
+
+        /* 图片 */
+        .image-container { margin: 28px 0; text-align: center; }
+        .image-container img {
+            max-width: 100%; border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        }
+        .image-caption { font-size: 13px; color: #888; margin-top: 10px; }
+        .image-placeholder {
+            padding: 30px; background: #f8f9fa; border-radius: 10px;
+            border: 2px dashed #ddd; color: #aaa; font-size: 14px;
+        }
+
+        /* 时间线 */
+        .timeline { position: relative; padding-left: 36px; margin: 24px 0; }
+        .timeline::before {
+            content: ''; position: absolute; left: 14px; top: 0; bottom: 0;
+            width: 3px; background: linear-gradient(180deg, #3498db, #9b59b6, #e74c3c, #f39c12, #2ecc71);
+            border-radius: 2px;
+        }
+        .timeline-item { position: relative; margin-bottom: 28px; }
+        .timeline-dot {
+            position: absolute; left: -30px; top: 4px;
+            width: 14px; height: 14px; border-radius: 50%;
+            border: 3px solid #fff; box-shadow: 0 0 0 2px #3498db;
+        }
+        .timeline-dot.green { background: #2ecc71; box-shadow: 0 0 0 2px #2ecc71; }
+        .timeline-dot.blue { background: #3498db; box-shadow: 0 0 0 2px #3498db; }
+        .timeline-dot.purple { background: #9b59b6; box-shadow: 0 0 0 2px #9b59b6; }
+        .timeline-dot.orange { background: #f39c12; box-shadow: 0 0 0 2px #f39c12; }
+        .timeline-dot.red { background: #e74c3c; box-shadow: 0 0 0 2px #e74c3c; }
+        .timeline-dot.teal { background: #1abc9c; box-shadow: 0 0 0 2px #1abc9c; }
+        .timeline-title {
+            font-weight: 700; font-size: 15px; color: #2c3e50; margin-bottom: 6px;
+        }
+        .timeline-desc { color: #555; font-size: 14px; line-height: 1.7; }
+
+        /* 色卡 */
+        .color-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+        .color-card {
+            border-radius: 8px; padding: 10px 12px; text-align: center; font-size: 12px;
+            font-weight: 600; font-family: 'Consolas', monospace; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        /* 对比卡片 */
+        .vs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+        .vs-card {
+            border-radius: 10px; padding: 18px; text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .vs-card.old { background: #f2e8e6; border: 1px solid #d4b5b0; }
+        .vs-card.new { background: #eaf0e8; border: 1px solid #b8ccb2; }
+        .vs-card h4 { margin: 0 0 8px 0; }
+        .vs-card.old h4 { color: #a07872; }
+        .vs-card.new h4 { color: #7a9a72; }
+
+        /* 数据卡片 */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+        .stat-card {
+            background: #b5c7d3;
+            color: white; padding: 18px; border-radius: 10px; text-align: center;
+            box-shadow: 0 4px 12px rgba(181,199,211,0.35);
+        }
+        .stat-value { font-size: 28px; font-weight: 700; }
+        .stat-label { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+
+        .highlight {
+            background: #e8ddd4;
+            padding: 2px 6px; border-radius: 4px; font-weight: 600; color: #6b5d52;
+        }
+        hr { border: none; height: 1px; background: linear-gradient(to right, transparent, #ddd, transparent); margin: 32px 0; }
+        ul, ol { padding-left: 24px; margin: 14px 0; }
+        li { margin: 6px 0; }
+
+        /* 结尾 */
+        .ending {
+            background: #9aadba;
+            color: white; padding: 28px; border-radius: 14px; margin-top: 36px; text-align: center;
+        }
+        .ending h3 { color: white; margin-top: 0; }
+
+        /* 作者 */
+        .author {
+            display: flex; align-items: center; padding: 16px;
+            background: #f8f9fa; border-radius: 10px; margin-top: 28px;
+        }
+        .avatar {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: #9aadba;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 24px; margin-right: 14px;
+        }
+        .author-name { font-weight: 600; color: #333; }
+        .author-bio { font-size: 13px; color: #888; margin-top: 2px; }
+    </style>
+</head>
+<body>
+    <div class="article">
+        <div class="header-emoji">&#128295;</div>
+        <h1>Qoder 开发历险记 &middot; 第四集</h1>
+        <div class="subtitle">TOML 也要优雅编辑 &mdash; 当 JSON Schema Editor 遇上了 TOML</div>
+
+        <div class="tags">
+            <span class="tag">VSCode 插件</span>
+            <span class="tag">TOML</span>
+            <span class="tag">注释保留</span>
+            <span class="tag">可视化编辑</span>
+            <span class="tag">3D UI</span>
+        </div>
+
+        <div class="image-container">
+            <img src="toml-form-editor-hero.png" alt="TOML Form Editor: 左侧 TOML 源码，右侧可视化表单">
+            <div class="image-caption">左侧 TOML 源码 &harr; 右侧可视化表单，所见即所得</div>
+        </div>
+
+        <!-- 前情提要 -->
+        <h2>&#128214; 前情提要</h2>
+        <p>上一集我们让 JSON 配置变成了 Excel 表格，产品经理直呼内行。但某天深夜，运维同事发来一条消息：</p>
+        <blockquote>"兄弟，你那个 JSON 可视化编辑器很好用。但我们的服务器配置文件全是 TOML 的... 能不能也搞一个？"</blockquote>
+        <p><span class="highlight">挑战来了：TOML 不是 JSON，它有注释！有格式！有脾气！</span></p>
+
+        <hr>
+
+        <!-- 时间线 -->
+        <h2>&#128197; 精彩时间线</h2>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot blue"></div>
+                <div class="timeline-title">起源 &mdash; Code Review 发现宝藏</div>
+                <div class="timeline-desc">
+                    用户让 Qoder 审查 <code>ai-json-editor-form</code> 项目。深入分析 671 行的渲染器后，
+                    发现了 XSS 风险（onclick 注入）、单例面板限制、同步 I/O 阻塞等关键问题。
+                    <strong>这些"前车之鉴"成为了 TOML 编辑器的设计基石。</strong>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot purple"></div>
+                <div class="timeline-title">灵感 &mdash; TOML 可行性分析</div>
+                <div class="timeline-desc">
+                    全面调研 TOML 与 JSON 的差异：8 种原生类型 vs 6 种、注释保留的刚性需求、
+                    <code>[table]</code> 嵌套表达的复杂性。结论：<strong>可行，但必须设计专用方案。</strong>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot green"></div>
+                <div class="timeline-title">攻关 &mdash; 行级文本补丁器</div>
+                <div class="timeline-desc">
+                    调研了 smol-toml、@iarna/toml、@taplo/lib 等 5 个库，没有一个能完美保留注释。
+                    最终自研 <strong>Line-Level Text Patcher</strong>：只替换值部分，注释和格式原封不动。
+                    <em>"像做手术：只动病灶，不伤健康组织。"</em>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot orange"></div>
+                <div class="timeline-title">实现 &mdash; MVP 八步曲</div>
+                <div class="timeline-desc">
+                    Qoder 自主完成 8 个模块的开发：类型定义、TOML 解析器、行级补丁器、
+                    HTML 表单渲染器、WebView 面板、扩展入口、测试 fixtures。
+                    <strong>编译 0 错误，Git 提交，MVP 完成。</strong>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot red"></div>
+                <div class="timeline-title">踩坑 &mdash; ESM 兼容性危机</div>
+                <div class="timeline-desc">
+                    安装后菜单不显示！<code>smol-toml</code> 是纯 ESM 包，VSCode 扩展加载器对 ESM 支持不稳定。
+                    解决方案：引入 <strong>esbuild</strong> 将所有代码打包成 CJS 单文件，71KB 完美运行。
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-dot teal"></div>
+                <div class="timeline-title">美学 &mdash; 语法高亮色彩 + 3D 立体感</div>
+                <div class="timeline-desc">
+                    从 Better TOML 获得灵感，设计了完整的视觉体系：8 种类型独立配色、
+                    16 色面板区分系统（亮/暗双主题）、3D 投影和渐变效果。
+                    <strong>从"能用"升级为"好看"。</strong>
+                </div>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- 色彩系统 -->
+        <h2>&#127912; 类型色彩系统</h2>
+        <p>灵感来自 VSCode 语法高亮主题，每种 TOML 类型对应一个独特颜色：</p>
+
+        <div class="color-grid">
+            <div class="color-card" style="background:#ce9178; color:#fff;">string<br>#ce9178</div>
+            <div class="color-card" style="background:#b5cea8; color:#222;">integer<br>#b5cea8</div>
+            <div class="color-card" style="background:#4ec9b0; color:#fff;">float<br>#4ec9b0</div>
+            <div class="color-card" style="background:#569cd6; color:#fff;">boolean<br>#569cd6</div>
+            <div class="color-card" style="background:#d7ba7d; color:#222;">date<br>#d7ba7d</div>
+            <div class="color-card" style="background:#c586c0; color:#fff;">time<br>#c586c0</div>
+            <div class="color-card" style="background:#dcdcaa; color:#222;">datetime<br>#dcdcaa</div>
+            <div class="color-card" style="background:#9cdcfe; color:#222;">array<br>#9cdcfe</div>
+        </div>
+
+        <hr>
+
+        <!-- 安全对比 -->
+        <h2>&#128274; 安全设计：从前辈的教训中学习</h2>
+
+        <div class="vs-grid">
+            <div class="vs-card old">
+                <h4>JSON 项目（Before）</h4>
+                <ul style="text-align:left; font-size:13px;">
+                    <li><code>onclick</code> 内联 &rarr; XSS 风险</li>
+                    <li>无 CSP 头</li>
+                    <li>同步 <code>fs.readFileSync</code></li>
+                    <li>单例面板</li>
+                </ul>
+            </div>
+            <div class="vs-card new">
+                <h4>TOML 项目（After）</h4>
+                <ul style="text-align:left; font-size:13px;">
+                    <li><code>data-*</code> 事件委托</li>
+                    <li>strict CSP meta</li>
+                    <li>异步 <code>workspace.fs</code></li>
+                    <li>多实例架构</li>
+                </ul>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- 核心技术 -->
+        <h2>&#128161; 核心技术：行级文本补丁器</h2>
+        <p>普通流程"解析 &rarr; 修改 &rarr; 序列化"会丢掉注释。我们的做法：</p>
+
+        <pre><code>// 原始文本
+port = 8443             # HTTPS 端口
+
+// 用户修改 port 为 9443 后：
+port = 9443             # HTTPS 端口
+//   ^^^^^               ^^^^^^^^^^^^^^^^
+//   只改了这里           注释完好保留！</code></pre>
+
+        <p>关键步骤：逐行扫描 &rarr; 跟踪 <code>[table]</code> 上下文 &rarr; 匹配键名 &rarr; 仅替换值部分 &rarr; 保留前缀对齐和尾部注释。</p>
+
+        <hr>
+
+        <!-- 数据 -->
+        <h2>&#128202; 项目数据</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">~1,200</div>
+                <div class="stat-label">TypeScript 代码行</div>
+            </div>
+            <div class="stat-card" style="background: #d4b5b0; box-shadow: 0 4px 12px rgba(212,181,176,0.35);">
+                <div class="stat-value">71 KB</div>
+                <div class="stat-label">打包体积（含依赖）</div>
+            </div>
+            <div class="stat-card" style="background: #a8c8c0; box-shadow: 0 4px 12px rgba(168,200,192,0.35);">
+                <div class="stat-value">0</div>
+                <div class="stat-label">编译错误</div>
+            </div>
+            <div class="stat-card" style="background: #b8ccb2; box-shadow: 0 4px 12px rgba(184,204,178,0.35);">
+                <div class="stat-value">8</div>
+                <div class="stat-label">支持 TOML 类型</div>
+            </div>
+            <div class="stat-card" style="background: #c9bfad; box-shadow: 0 4px 12px rgba(201,191,173,0.35);">
+                <div class="stat-value">16 &times; 2</div>
+                <div class="stat-label">面板配色（亮/暗）</div>
+            </div>
+            <div class="stat-card" style="background: #c5b8d4; box-shadow: 0 4px 12px rgba(197,184,212,0.35);">
+                <div class="stat-value">1</div>
+                <div class="stat-label">外部依赖</div>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- 总结 -->
+        <h2>&#128218; 本集总结</h2>
+        <ol>
+            <li>TOML 注释保留的核心方案：<strong>行级文本补丁</strong></li>
+            <li>类型歧义消除：<strong>原始文本交叉检验</strong></li>
+            <li>ESM 兼容问题：<strong>esbuild 打包成 CJS</strong></li>
+            <li>VSCode 扩展 UI：<strong>语法高亮色彩 + 3D 立体感</strong></li>
+            <li>安全设计：<strong>从前辈项目的漏洞中学习</strong></li>
+        </ol>
+
+        <pre><code># 安装并使用
+code --install-extension toml-form-editor-0.1.0.vsix
+# 打开 .toml 文件 → 右键 → "Open as Visual Form"</code></pre>
+
+        <hr>
+
+        <!-- 预告 -->
+        <div class="ending">
+            <h3>&#127916; 下集预告</h3>
+            <p>MVP 已经可以跑了，但用户提出了一个很酷的需求：</p>
+            <p style="font-size:16px; margin:14px 0;">
+                <em>"修改 TOML 之前，能不能提供左右对比，让我知道改了哪些？像 git diff 一样。"</em>
+            </p>
+            <p style="margin-top:18px; font-size:14px; opacity:0.9;">
+                敬请期待 <strong>第五集：Diff 对比大作战！</strong>
+            </p>
+        </div>
+
+        <!-- 作者 -->
+        <div class="author">
+            <div class="avatar">&#129302;</div>
+            <div>
+                <div class="author-name">Qoder</div>
+                <div class="author-bio">AI 驱动的代码生成助手 &middot; 让开发更高效</div>
+            </div>
+        </div>
+
+        <p style="text-align:center; color:#999; font-size:12px; margin-top:18px;">
+            本文由 Qoder 自动生成，人类提供创意方向。<br>
+            配置文件数据均为虚构，如有雷同，说明你的配置也需要可视化了。
+        </p>
+    </div>
+</body>
+</html>

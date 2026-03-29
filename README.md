@@ -238,50 +238,95 @@ JSON Schema Editor 项目（v0.1.0）中存在的问题，本项目从一开始�
 
 ---
 
-## 4. 技术选型（待定）
+## 4. 技术选型（已确定）
 
-| 组件 | 候选方案 | 状态 |
-|------|---------|------|
-| TOML 解析器 | `toml-edit` WASM / `@iarna/toml` / 自研 CST | 待调研 |
-| Webview 框架 | 纯 JS（轻量）/ Preact（增量更新） | 待定 |
-| 开发语言 | TypeScript | 确定 |
-| VSCode API | CustomEditorProvider | 确定 |
-| 构建工具 | esbuild / webpack | 待定 |
-
----
-
-## 5. 开发阶段规划
-
-### Phase 0: 技术验证
-- 调研并选定 TOML CST 解析库
-- 验证注释保留 + 增量修改的可行性
-- 搭建项目脚手架
-
-### Phase 1: 核心 MVP
-- TOML 解析 -> 表单渲染
-- 基础类型控件（string, integer, float, boolean）
-- 编辑后写回（保留注释）
-- CustomEditorProvider 集成
-
-### Phase 2: 完整类型支持
-- date / time / datetime 控件
-- 多行字符串支持
-- inline table 支持
-- Array of Tables 表格视图
-
-### Phase 3: 交互增强
-- 撤销/重做
-- 搜索/过滤字段
-- 折叠/展开 section
-- 防抖自动保存
-
-### Phase 4: 生态适配
-- Cargo.toml 语义增强（依赖版本补全等）
-- pyproject.toml 语义增强
-- 常用配置文件模板
+| 组件 | 方案 | 说明 |
+|------|------|------|
+| TOML 解析器 | `smol-toml` | 277 万周下载量，零依赖，TOML v1.1.0 |
+| 注释保留 | 自研行级文本补丁器 | 只替换值部分，注释和格式原封不动 |
+| 类型检测 | 原始文本交叉检验 | 解决 integer/float、date/time/datetime 歧义 |
+| Webview 框架 | 纯 JS（无依赖） | CSP + escapeHtml + data-* 事件委托 |
+| 开发语言 | TypeScript（strict） | 全量类型覆盖 |
+| VSCode API | WebviewPanel（非单例） | 支持多实例同时打开 |
+| 构建工具 | esbuild | 打包为 CJS 单文件，71KB |
+| 包管理 | npm | 仅 1 个运行时依赖 |
 
 ---
 
-## 6. 许可证
+## 5. 当前进度
+
+### Phase 0: 技术验证 &#10003;
+- [x] 调研 TOML 解析库生态（5 个候选）
+- [x] 确定行级文本补丁方案（替代 CST）
+- [x] 项目脚手架搭建
+
+### Phase 1: 核心 MVP &#10003;
+- [x] TOML 解析 -> 表单渲染
+- [x] 基础类型控件（string, integer, float, boolean, date, time, datetime, array）
+- [x] 编辑后写回（保留注释）
+- [x] WebviewPanel 多实例集成
+- [x] ESM -> CJS 打包问题解决
+- [x] VSIX 打包安装
+
+### Phase 1.5: UI 美化 &#10003;
+- [x] 8 种类型语法高亮色彩标签
+- [x] 16 色面板区分系统（亮/暗双主题）
+- [x] 3D 立体感（投影、渐变、内凹输入框）
+- [x] Toggle 开关替代 checkbox
+- [x] 输入值颜色与类型一致
+
+### Phase 2: 扩展功能（规划中）
+- [ ] Diff 对比视图（类似 git diff）
+- [ ] 撤销/重做
+- [ ] Array of Tables 表格视图
+- [ ] 多行字符串 / inline table 支持
+- [ ] CustomEditorProvider 迁移
+
+### Phase 3: 交互增强（规划中）
+- [ ] 搜索/过滤字段
+- [ ] 防抖自动保存
+- [ ] 字段验证提示
+
+### Phase 4: 生态适配（规划中）
+- [ ] Cargo.toml 语义增强
+- [ ] pyproject.toml 语义增强
+- [ ] 常用配置文件模板
+
+---
+
+## 6. 项目结构
+
+```
+ai-toml-form/
+├── src/
+│   ├── extension.ts                 # 扩展入口，命令注册
+│   ├── types/index.ts               # 全部 TypeScript 类型定义
+│   ├── core/
+│   │   ├── tomlParser.ts            # TOML 解析器（smol-toml + 类型检测 + 注释提取）
+│   │   └── tomlPatcher.ts           # 行级文本补丁器（核心创新）
+│   └── webview/
+│       ├── formRenderer.ts          # HTML 表单生成器（CSP + 色彩体系 + 3D UI）
+│       └── tomlEditorPanel.ts       # 非单例 Webview 面板生命周期
+├── test/fixtures/                   # 测试 TOML 文件
+├── dist/extension.js                # esbuild 打包输出
+├── package.json                     # 扩展清单
+├── tsconfig.json                    # TypeScript 配置
+├── FEASIBILITY_ANALYSIS.md          # 可行性分析文档
+├── qoder-ep4-md.md                  # 开发历险记第四集（Markdown）
+└── qoder-ep4-html.html              # 开发历险记第四集（HTML）
+```
+
+---
+
+## 7. 开发历险记
+
+本项目的完整开发过程记录在 **Qoder 开发历险记 · 第四集** 中：
+
+- **Markdown 版**：[qoder-ep4-md.md](qoder-ep4-md.md)
+- **HTML 版**：[qoder-ep4-html.html](qoder-ep4-html.html)（浏览器打开可看到完整排版）
+
+---
+
+## 8. 许可证
 
 待定

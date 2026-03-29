@@ -1,0 +1,32 @@
+# ============================================
+# Server Configuration File
+# This file contains all server-related settings
+# ============================================
+
+# Application metadata
+title = "My App"       # Application display name
+version = 2            # Config schema version
+
+[server]
+# Network settings
+host = "0.0.0.0"       # bind address
+port = 8080            # listen port
+debug = false          # enable debug mode
+
+# SSL configuration
+[server.ssl]
+enabled = true         # whether to use HTTPS
+cert_path = "/etc/ssl/cert.pem"   # certificate file
+key_path = "/etc/ssl/key.pem"     # private key file
+
+# Database connection pool
+[database]
+# Primary database connection
+url = "postgres://localhost:5432/mydb"   # connection string
+pool_size = 10                           # max connections
+timeout = 30.0                           # seconds
+
+# Logging configuration
+[logging]
+level = "info"         # log level: debug, info, warn, error
+# file = "/var/log/app.log"  # uncomment to log to file

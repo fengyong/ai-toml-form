@@ -1,0 +1,14 @@
+# Basic TOML test fixture
+title = "TOML Example"
+version = 1
+debug = false
+pi = 3.14159
+
+[owner]
+name = "Tom Preston-Werner"
+enabled = true
+
+[database]
+server = "192.168.1.1"
+ports = [8001, 8001, 8002]
+connection_max = 5000
